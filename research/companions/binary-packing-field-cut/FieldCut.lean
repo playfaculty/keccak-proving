@@ -7,8 +7,11 @@ import Mathlib.Tactic
 namespace FieldCut
 noncomputable section
 open LinearMap Module
+/-- The binary scalar field. -/
 abbrev F := ZMod 2
+/-- Binary inputs and coordinatewise product outputs indexed by the channels. -/
 abbrev V (I : Type) := I → F
+/-- A shared linear encoder into an algebra and a linear reader for all coordinate products. -/
 abbrev Pack (I A : Type) [CommRing A] [Algebra F A] :=
   ∃ (P : V I →ₗ[F] A) (L : A →ₗ[F] V I), ∀ x y, L (P x * P y) = x*y
 
@@ -389,11 +392,11 @@ theorem field_cut {a k : ℕ} (P : V (Fin k) →ₗ[F] A) (E : V (Fin k) →ₗ[
   obtain ⟨enc,dec⟩ := rank_bounds P E L D law no
   let p := fun i => E (unit i) ≠ 0
   obtain ⟨size,support,line⟩ := shape P E L D law p (fun _ => Iff.rfl) plane deg (by omega) (by omega)
-  rcases split P E L D law p (fun _ => Iff.rfl) support line with left|right
-  · exact cap (lower size.ge left)
-  · apply no (lower (I:=Option {i // ¬p i}) _ right)
+  have complement : k-a ≤ Fintype.card (Option {i // ¬p i}) := by
     rw [Fintype.card_option,Fintype.card_subtype_compl p,Fintype.card_fin,size]
     omega
+  exact (split P E L D law p (fun _ => Iff.rfl) support line).elim
+    (fun h => cap (lower size.ge h)) (fun h => no (lower complement h))
 
 #print axioms field_cut
 end

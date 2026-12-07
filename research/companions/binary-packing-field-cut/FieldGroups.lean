@@ -23,20 +23,14 @@ theorem collapse (hU : finrank F N ≤ finrank F U) (hV : finrank F N ≤ finran
     (u : K) (hu : u∈U) (nu : u≠0) (w : K) (hw : w∈W) (nw : w≠0)
     (uv : ∀ a∈U,∀ b∈V,a*b∈N) (uw : ∀ a∈U,∀ z∈W,a*z∈N)
     (vw : ∀ b∈V,∀ z∈W,b*z∈N) : U=V ∧ W≤V := by
-  have fromU := fills N nw hU (fun a ha => mul_comm a w ▸ uw a ha w hw)
-  have fromV := fills N nw hV (fun b hb => mul_comm b w ▸ vw b hb w hw)
-  have same : U=V := by
-    apply le_antisymm
-    · intro x hx
-      obtain ⟨y,hy,eq⟩ := fromV _ (mul_comm x w ▸ uw x hx w hw)
-      exact mul_left_cancel₀ nw eq ▸ hy
-    · intro y hy
-      obtain ⟨x,hx,eq⟩ := fromU _ (mul_comm y w ▸ vw y hy w hw)
-      exact mul_left_cancel₀ nw eq ▸ hx
-  refine ⟨same,?_⟩
-  intro z hz
-  obtain ⟨y,hy,eq⟩ := fills N nu hV (uv u hu) _ (uw u hu z hz)
-  exact mul_left_cancel₀ nu eq ▸ hy
+  have lift {c : K} (nc : c ≠ 0) {H : Submodule F K} (dim : finrank F N ≤ finrank F H)
+      (h : ∀ t∈H, c*t∈N) {z : K} (hz : c*z∈N) : z∈H := by
+    obtain ⟨y,hy,eq⟩ := fills N nc dim h _ hz
+    exact mul_left_cancel₀ nc eq ▸ hy
+  have h₁ (x) (hx : x∈U) : w*x∈N := mul_comm x w ▸ uw x hx w hw
+  have h₂ (x) (hx : x∈V) : w*x∈N := mul_comm x w ▸ vw x hx w hw
+  exact ⟨le_antisymm (fun x hx => lift nw hV h₂ (h₁ x hx))
+    (fun x hx => lift nw hU h₁ (h₂ x hx)), fun z hz => lift nu hV (uv u hu) (uw u hu z hz)⟩
 
 #print axioms collapse
 end BinaryFieldGroups
