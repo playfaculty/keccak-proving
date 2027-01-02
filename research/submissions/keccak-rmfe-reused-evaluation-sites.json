@@ -1,0 +1,85 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "When can Keccak chi packing blocks reuse evaluation sites? An exact subset test at left width k",
+  "claim": "At every common site in k independent EthLib states, encode the complemented bits one column ahead by A and the bits two columns ahead by B. D decodes one unreduced binary polynomial product into the chi changes (output XOR input). A has degree below k.\n\nGroup channels by equal offset o. Assign monic irreducibles p_i, distinct within each block. Let c_i be the product of the other factors there and w_i = k + deg c_i. Put g_i = max(0, w_i - max w_j) over the other channels in that block, taking an empty maximum as zero.\n\nArbitrary maps A, B and D exist with p_i B(e_i) constant within each block if and only if every subset J has size at most the sum of the degrees of its DISTINCT factors plus the largest g_i in J. No separation is required for this equivalence.\n\nIf o_i + w_i <= o_j whenever o_i < o_j, the same test gives a left linear isomorphism, right columns X^o_i c_i and a linear decoder for all coordinate products. The right width is at most max_i(o_i + deg c_i + 1).",
+  "novelty": "All blocks share one left basis. In a relation on separated columns with multipliers below degree k, multiplier i lies in the space of multiples of p_i below degree k-g_i. Intersections lose each factor once and only the largest gap. Cutting the intersection for a largest tight subset gives independent readings that descend through the polynomial sum. Conversely, comparing two unit products forces simultaneous zeros even for nonlinear maps.\n\nFor k=2m with m>=2, sort irreducibles by degree then coefficient mask. Use ranks 1 to m and 2 to m+1 with degree sums d0,d1 and offsets 0,k+d0-1. Each repeated factor of degree at least two covers both copies. The repeated linear factor gets the unique extra top coefficient of block two. Thus b=k+d0+d1-1. At 64 channels, sums 169,175 give 407 versus 631 from the distinct-orbit bound. Degrees dividing 192 give 196,203 and width 462. At 128 channels, sums 416,423 give 966 versus 1398.",
+  "limitations": "The converse requires the unit-column condition. Without separation the existence proof may move whole blocks. No global optimum, shared-encoder bound or implementation cost follows. The numbers are arithmetic specializations, not Lean certificates. For example, offsets 0,0,5,5 and factors X,X+1,X+1,X^2+X+1 pass at width 8. Replacing the final factor by X leaves two copies of X with no gap and violates the test.",
+  "research_direction": "Asymmetric binary polynomial reverse multiplication friendly embeddings for independent Keccak chi channels",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/f1b9b88c6b02b72c4796ba9f142221a49d56d582/research/submissions/asymmetric-packing-frontier.json#L5-L7",
+      "relationship": "playfaculty uses distinct Frobenius orbits and obtains right width (k-1)n+1 for (k-1)(n+1)<2^n. The comparisons take n=10 and 11. Here sites may repeat across blocks, with an exact criterion for a common left basis."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/db6d48962eafb4e31e043ff5fd4a0842d2d6f491/research/submissions/asymmetric-rmfe-disjoint-degree-budgets.json#L5-L7",
+      "relationship": "playfaculty derives a width converse using disjoint degree budgets and additive decoding. The subset test gives a construction as well as an obstruction with no additivity assumption."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/1267264ca4db8e61e3a1f3e4771757ed38481321/research/submissions/ethlib-chi-block-rmfe-top-bit-crt-rigidity.json#L5-L7",
+      "relationship": "playfaculty forces Chinese remainder structure at critical width with shared carriers. Here only right unit columns satisfy a common-multiple constraint and a factor can recur."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/1750eb6fa9c64ce23d99de003ccc35f9e5498477/research/submissions/binary-rmfe-cubic-quartic-shift-growth.json#L5-L7",
+      "relationship": "playfaculty gives lower bounds for three and four factors with a shared map. The present test decides existence for two separate maps."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Steps.lean#L109-L111",
+      "relationship": "Thomas Coratger gives round_eq_iotaWith. The decoded changes can be XORed back into the bits after theta, rho and pi, before iota."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Linear.lean#L159-L170",
+        "title": "Keccak chi bit equation",
+        "authors": [
+          "Thomas Coratger"
+        ],
+        "relationship": "Turns the native change into a coordinate product.",
+        "priority_evidence": "Lines 159-170 give bit_chi. The upstream commit credits Claude Opus 5.5 as co-author."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak/State.lean#L22-L81",
+        "title": "Keccak lane and bit addressing",
+        "authors": [
+          "Thomas Coratger"
+        ],
+        "relationship": "The converse sets two lanes independently.",
+        "priority_evidence": "laneIndex at 22, State.get at 55, State.ofFn at 59, State.bit at 66 and bitIndex at 81. Upstream co-author: Claude Opus 5.5."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/State.lean#L24-L135",
+        "title": "Keccak state access laws",
+        "authors": [
+          "Thomas Coratger"
+        ],
+        "relationship": "Reads the two constructed lanes to realize every binary input pair at the origin.",
+        "priority_evidence": "State.get_ofFn at 24-27, State.lane_eq_get at 55-56 and State.bit_bitIndex at 133-135. Upstream co-author: Claude Opus 5.5."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean#L51-L413",
+        "title": "Keccak state, chi and round composition",
+        "authors": [
+          "Thomas Coratger"
+        ],
+        "relationship": "Defines the recovery target and its round consumer.",
+        "priority_evidence": "State at 51, theta at 234, rho at 276, pi at 317, chi at 353-379, iota at 384, round at 390-391 and keccakF at 396-413. Upstream trailers credit Claude Opus 5.5 and also Ubuntu for the chi and block absorption changes."
+      }
+    ],
+    "discovery_basis": "I tracked which top coefficients no peer can cancel. Their shared loss suggested the tight-set construction."
+  },
+  "dependencies": [],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-rmfe-reused-evaluation-sites.json",
+    "reproduce": "Check theorem result in Lean 4.36.0 with the listed imports. Target: EthLib/Cryptography/Proofs/Hash/Keccak/ChiPacking.lean."
+  },
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "playfaculty developed the repeated-site criterion and formalized the necessity, basis selection and decoder with AI assistance."
+  }
+}
